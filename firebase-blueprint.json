@@ -1,0 +1,117 @@
+{
+  "entities": {
+    "StoryboardProject": {
+      "title": "StoryboardProject",
+      "description": "A saved 4-quadrant Flow and Whisk storyboard mix with branching in-between bridges, fill-in-the-blank script slots, and Flow/Whisk intermediate prompts.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "User-authored storyboard project title."
+        },
+        "logline": {
+          "type": "string",
+          "description": "Short narrative summary or pitch for this storyboard mix."
+        },
+        "q1ShotId": { "type": "string", "description": "Shot ID assigned to Quadrant Q1." },
+        "q2ShotId": { "type": "string", "description": "Shot ID assigned to Quadrant Q2." },
+        "q3ShotId": { "type": "string", "description": "Shot ID assigned to Quadrant Q3." },
+        "q4ShotId": { "type": "string", "description": "Shot ID assigned to Quadrant Q4." },
+        "q1Take": { "type": "integer", "description": "Selected take index for Q1." },
+        "q2Take": { "type": "integer", "description": "Selected take index for Q2." },
+        "q3Take": { "type": "integer", "description": "Selected take index for Q3." },
+        "q4Take": { "type": "integer", "description": "Selected take index for Q4." },
+        "q1Pinned": { "type": "boolean", "description": "Whether Q1 is pinned during shuffle." },
+        "q2Pinned": { "type": "boolean", "description": "Whether Q2 is pinned during shuffle." },
+        "q3Pinned": { "type": "boolean", "description": "Whether Q3 is pinned during shuffle." },
+        "q4Pinned": { "type": "boolean", "description": "Whether Q4 is pinned during shuffle." },
+        "b1Branch": { "type": "string", "enum": ["A", "B", "C"], "description": "Active narrative branch for Bridge 1." },
+        "b2Branch": { "type": "string", "enum": ["A", "B", "C"], "description": "Active narrative branch for Bridge 2." },
+        "b3Branch": { "type": "string", "enum": ["A", "B", "C"], "description": "Active narrative branch for Bridge 3." },
+        "b1StageTitle": { "type": "string", "description": "Stage title for Bridge 1." },
+        "b2StageTitle": { "type": "string", "description": "Stage title for Bridge 2." },
+        "b3StageTitle": { "type": "string", "description": "Stage title for Bridge 3." },
+        "b1Script": { "type": "string", "description": "Fill-in-the-blank script for Bridge 1." },
+        "b2Script": { "type": "string", "description": "Fill-in-the-blank script for Bridge 2." },
+        "b3Script": { "type": "string", "description": "Fill-in-the-blank script for Bridge 3." },
+        "b1FlowPrompt": { "type": "string", "description": "Ready-to-paste Flow/Whisk intermediate frame prompt for Bridge 1." },
+        "b2FlowPrompt": { "type": "string", "description": "Ready-to-paste Flow/Whisk intermediate frame prompt for Bridge 2." },
+        "b3FlowPrompt": { "type": "string", "description": "Ready-to-paste Flow/Whisk intermediate frame prompt for Bridge 3." },
+        "b1Blanks": { "type": "object", "description": "Map of catalyst, camera, prop, twist fill-in-the-blank values for Bridge 1." },
+        "b2Blanks": { "type": "object", "description": "Map of catalyst, camera, prop, twist fill-in-the-blank values for Bridge 2." },
+        "b3Blanks": { "type": "object", "description": "Map of catalyst, camera, prop, twist fill-in-the-blank values for Bridge 3." },
+        "layoutRows": { "type": "array", "description": "Optional non-static row configuration e.g. [2, 3] for 2 frames on top and 3 on bottom (1..4 rows, 2..9 total frames)." },
+        "frames": { "type": "array", "description": "Optional full ordered list of frame slot maps supporting 2..9 frames." },
+        "bridges": { "type": "array", "description": "Optional full ordered list of in-between bridge maps supporting 1..8 bridges." },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and update."
+        }
+      },
+      "required": [
+        "userId", "title", "logline",
+        "q1ShotId", "q2ShotId", "q3ShotId", "q4ShotId",
+        "q1Take", "q2Take", "q3Take", "q4Take",
+        "q1Pinned", "q2Pinned", "q3Pinned", "q4Pinned",
+        "b1Branch", "b2Branch", "b3Branch",
+        "b1StageTitle", "b2StageTitle", "b3StageTitle",
+        "b1Script", "b2Script", "b3Script",
+        "b1FlowPrompt", "b2FlowPrompt", "b3FlowPrompt",
+        "b1Blanks", "b2Blanks", "b3Blanks",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "CustomShotRecord": {
+      "title": "CustomShotRecord",
+      "description": "A user-imported or custom Flow/Whisk shot group entry added to the user's personal storyboard library.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "stem": { "type": "string", "description": "Shot group title or prompt stem." },
+        "category": { "type": "string", "description": "Creative category label." },
+        "origin": {
+          "type": "string",
+          "enum": ["FLOW_IMAGE", "FLOW_VIDEO", "WHISK_IMPORT", "LOCAL_IMPORT"],
+          "description": "Origin type of the shot asset."
+        },
+        "role": { "type": "string", "description": "Storyboard quadrant role label." },
+        "visual": { "type": "string", "description": "Visual framing notes for the shot." },
+        "driveId": { "type": "string", "description": "Optional Google Drive file ID or empty string." },
+        "takesCount": { "type": "integer", "description": "Number of available takes in this shot group." },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and update."
+        }
+      },
+      "required": [
+        "userId", "stem", "category", "origin", "role", "visual", "driveId", "takesCount", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/storyboards/{storyboardId}": {
+      "schema": { "$ref": "#/entities/StoryboardProject" },
+      "description": "User-scoped collection of saved 4-quadrant Flow and Whisk storyboard projects."
+    },
+    "/users/{userId}/customShots/{shotId}": {
+      "schema": { "$ref": "#/entities/CustomShotRecord" },
+      "description": "User-scoped collection of imported or custom Flow/Whisk shot groups."
+    }
+  }
+}

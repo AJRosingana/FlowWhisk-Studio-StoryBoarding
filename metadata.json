@@ -1,0 +1,6 @@
+{
+  "name": "FlowWhisk Studio",
+  "description": "Four-quadrant Flow and Whisk storyboard mixer with Gemini branching in-between script synthesizer and conversational brainstorm studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

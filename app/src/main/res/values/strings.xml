@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">FlowWhisk Studio</string>
+    <string name="studio_subtitle">4-Quadrant Storyboard &amp; In-Between Script Studio</string>
+    <string name="sign_in_title">FlowWhisk Studio</string>
+    <string name="sign_in_tagline">Piece together Google Flow &amp; Whisk frames across four quadrants, synthesize branching in-between scripts with Gemini, and sync your cuts to the cloud.</string>
+    <string name="sign_in_google_button">Sign in with Google</string>
+    <string name="sign_in_checking">Checking Google session…</string>
+    <string name="nav_mixer">Mixer</string>
+    <string name="nav_bridges">Bridges</string>
+    <string name="nav_writers_room">Writers\' Room</string>
+    <string name="nav_library">Library</string>
+    <string name="action_shuffle">Shuffle</string>
+    <string name="action_synthesize_all">AI Bridges</string>
+    <string name="action_save_board">Save Cut</string>
+    <string name="action_export_script">Export</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="action_import_photos">Import Photos</string>
+    <string name="action_import_json">Import JSON Seed</string>
+    <string name="action_add_shot">New Shot Stem</string>
+    <string name="cd_pin_quadrant">Pin or unpin quadrant</string>
+    <string name="cd_cycle_take">Cycle alternate take</string>
+    <string name="cd_swap_shot">Swap shot in quadrant</string>
+    <string name="cd_copy_prompt">Copy Flow prompt</string>
+    <string name="cd_send_message">Send message to Gemini</string>
+    <string name="cd_delete_item">Delete item</string>
+</resources>

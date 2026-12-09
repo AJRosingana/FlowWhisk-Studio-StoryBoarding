@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flow &amp; Whisk 4-Quadrant Storyboard Mixer &amp; AI Studio Transfer Launchpad</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+    <!-- Top Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 text-xs font-mono rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">AAA FLOW PROJECTS + WHISK</span>
+            <span class="px-2 py-0.5 text-xs font-mono rounded border border-[var(--border)] text-[var(--success)]">782 Canonical Assets</span>
+            <span class="px-2 py-0.5 text-xs font-mono rounded border border-[var(--border)] text-[var(--primary)]">320 Shot Groups</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)]">
+            4-Quadrant Flow &amp; Whisk Storyboard Mixer + In-Between Script Preview
+          </h1>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Mix &amp; match multi-take Google Flow and Whisk shots across Quadrants Q1–Q4, switch branching in-between script options (A/B/C), and export a tailored Google AI Studio transfer prompt.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            id="shuffleBtn"
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer"
+          >Shuffle Unpinned</button>
+          <button
+            id="copyPromptBtn"
+            type="button"
+            class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] transition cursor-pointer"
+          >Copy AI Studio Transfer Prompt</button>
+        </div>
+      </div>
+
+      <!-- Category Summary Strip -->
+      <div id="catPills" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pt-2 border-t border-[var(--border)]"></div>
+    </header>
+
+    <!-- Workspace Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left: Indexed Shot Group Picker -->
+      <aside class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Indexed Shot Library</h2>
+          <span id="libCount" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+        </div>
+        <input
+          id="searchBox"
+          type="search"
+          placeholder="Search Flow/Whisk stems..."
+          class="w-full px-3 py-1.5 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
+        />
+        <div id="shotList" class="space-y-2 max-h-[520px] overflow-y-auto pr-1"></div>
+      </aside>
+
+      <!-- Center/Right: 2x2 Quadrants + In-Between Bridges & Fill-in-the-Blank Script -->
+      <div class="lg:col-span-8 space-y-4">
+        <!-- 2x2 Quadrant Grid -->
+        <div id="quadrantGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- Branching In-Between Stages & Fill-in-the-Blank Script Synthesizer -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+            <div>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">
+                Un-Generated Stages In-Between &amp; Fill-in-the-Blank Script (`KM-02 / KM-03`)
+              </h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Pick Branch A, B, or C on each transition bridge or click highlighted <code class="font-mono text-[var(--primary)]">[BLANK]</code> slots to cycle ideas.
+              </p>
+            </div>
+            <div id="bridgeTabs" class="flex items-center gap-1"></div>
+          </div>
+
+          <div id="bridgeDetail" class="space-y-3"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      'ALL',
+      'Tactical Militia',
+      'Aeronautuck & Star-Road',
+      'Heroes & Cameos',
+      'Physics & Worlds',
+      'Comics & Jokes',
+      'Whisk Imports'
+    ];
+
+    const SHOTS = [
+      { id: 's1', stem: 'Testudo flanked by', cat: 'Tactical Militia', origin: 'FLOW_VIDEO', takes: 6, driveId: '1hXByISd_XAZwU8Be5ivK2RahbVmsKW_T', visual: 'Interlocking ping-pong paddle Roman Testudo of hedgehogs marching across alien frost' },
+      { id: 's2', stem: 'Pingpong ball rain', cat: 'Tactical Militia', origin: 'FLOW_VIDEO', takes: 6, driveId: '1NUEogfdmNXSzROzkg_ngYI0TCTibnrAk', visual: 'Kinetic downpour of thousands of glowing ping-pong balls bouncing off paddle shields' },
+      { id: 's3', stem: 'Badger battalion air', cat: 'Tactical Militia', origin: 'FLOW_IMAGE', takes: 6, driveId: '1wYni1EOrhI_FrUW1_Af_CY6SuutTPldA', visual: 'Airborne badger vanguard dropping with ironing-board snowplow wedges' },
+      { id: 's4', stem: 'Celestial Foundry Summit', cat: 'Tactical Militia', origin: 'FLOW_IMAGE', takes: 6, driveId: '1e4ygCKPhlJROZqqk7ELLYPNxbIOLUsjp', visual: 'High-altitude molten forge summit surrounded by Minion & Mettaur builders' },
+      { id: 's5', stem: 'Minions mining Force-Gems', cat: 'Tactical Militia', origin: 'FLOW_IMAGE', takes: 6, driveId: '1AYs1lMsDFhbmqLEiWVlXznG-HMeuDxA0', visual: 'Subterranean crystal cavern with squad extracting glowing Force-Gems' },
+      { id: 's6', stem: 'Aeronautuck Elevator storyboard', cat: 'Aeronautuck & Star-Road', origin: 'FLOW_IMAGE', takes: 6, driveId: '1aPLFChngrUaju7DESfJJwvSrqaWWXQKN', visual: 'Bamboo & cable atmospheric tether elevator ascending through cloud deck' },
+      { id: 's7', stem: 'Ragnarok platform storyboard', cat: 'Aeronautuck & Star-Road', origin: 'FLOW_IMAGE', takes: 4, driveId: '1DW0R_zGs_LK393Vi0zgF-cGgpWH-5Ksk', visual: 'Orbital Ragnarok platform deploying the Atmospheric Anchor sword' },
+      { id: 's8', stem: "Here's our jumping", cat: 'Aeronautuck & Star-Road', origin: 'FLOW_IMAGE', takes: 7, driveId: '1KR4oV5LDPgy7LEPmytbV1jCUyGZxr9Gu', visual: 'Zero-gravity leap across fractured sky-dock platforms' },
+      { id: 's9', stem: 'Commander manifesting Star-Road', cat: 'Aeronautuck & Star-Road', origin: 'FLOW_IMAGE', takes: 4, driveId: '11HpsAeRVIEoE2bhf6KSrNji3r9rctjCH', visual: 'Bio-digital Star-Road prism bridge materializing under Commander gesture' },
+      { id: 's10', stem: 'Chosen One descends', cat: 'Aeronautuck & Star-Road', origin: 'FLOW_IMAGE', takes: 6, driveId: '1EeFvbFCHyf-YamLEOQSR3K2rZ6FMcopD', visual: 'Vertical beam descent into the thawing caldera arena' },
+      { id: 's11', stem: 'Ana-kun in throne', cat: 'Heroes & Cameos', origin: 'FLOW_IMAGE', takes: 6, driveId: '1OZJeQuEbbNAnL7yvRJFUKidHBkOrnsOB', visual: 'Protagonist seated in command throne overlooking telemetry holo-basin' },
+      { id: 's12', stem: 'Angel Slime vs Drowny Bubble', cat: 'Heroes & Cameos', origin: 'FLOW_IMAGE', takes: 4, driveId: '1DsH31xulWBejWI0m6TF6qa4Omrj9czVK', visual: 'Winged Angel Slime clashing mid-air with iridescent Drowny Bubble' },
+      { id: 's13', stem: 'Mew Kirby Pingpong Billiards', cat: 'Heroes & Cameos', origin: 'FLOW_IMAGE', takes: 4, driveId: '1pnnnxwaFB0l25FkLxpdT71iRmqbm9Z0u', visual: 'Mew & Kirby trick-shot carom across cosmic billiards table' },
+      { id: 's14', stem: 'Mocchi Sorting Hatt and Tables', cat: 'Heroes & Cameos', origin: 'FLOW_IMAGE', takes: 1, driveId: '13TbmBlheo00SqEi1CV5CWgBbR9aTT1E9', visual: 'Mocchi wearing the Sorting Hat dispatching cards across modular tables' },
+      { id: 's15', stem: 'Tunnel bending waveform attraction', cat: 'Physics & Worlds', origin: 'FLOW_IMAGE', takes: 4, driveId: '10z2SGlFz_UYtM_Auq6Xw-ysqZWbnNuZ0', visual: 'Resonant acoustic-optical corridor warping toward harmonic attractor' },
+      { id: 's16', stem: 'Water floaty icey castle melty', cat: 'Physics & Worlds', origin: 'FLOW_IMAGE', takes: 4, driveId: '1U7XKNoDd4mz3wlVYkhAcgmjBOKz-PBgy', visual: 'Buoyant glacier castle thawing into a floating hydro-oasis' },
+      { id: 's17', stem: 'Bioregenesis miracle sunflower', cat: 'Physics & Worlds', origin: 'FLOW_IMAGE', takes: 4, driveId: '1MzbxUCVqaRwHpZMa3Z21XV0MZPL_qkR3', visual: 'Giant heliotropic crystalline sunflower radiating thermal microclimate' },
+      { id: 's18', stem: 'Hedgehogs loading popcorn', cat: 'Comics & Jokes', origin: 'FLOW_IMAGE', takes: 6, driveId: '16QzZTkMIyo8O-3IpuYe-Z4s9CfRITS_2', visual: 'Hedgehog crew loading heated popcorn kernels into spoon-and-rubberband catapults' },
+      { id: 's19', stem: 'Comic for overlapping solutions', cat: 'Comics & Jokes', origin: 'FLOW_IMAGE', takes: 1, driveId: '1wM0c2S5fnKYPTAd9UhiLbpqJFmIkhfDY', visual: 'Multi-panel meta-comic diagramming convergent engineering solutions' },
+      { id: 's20', stem: 'Whisk Nimbus Oasis Storyboard', cat: 'Whisk Imports', origin: 'WHISK_IMPORT', takes: 12, driveId: '1d65wQnpyOITanL6uDnzV9Fw7PD6_NLDS', visual: 'Whisk subject+scene remix of the Everflowing Oasis Nimbus Array' },
+      { id: 's21', stem: 'Whisk Composite Vidya Storyboard', cat: 'Whisk Imports', origin: 'WHISK_IMPORT', takes: 8, driveId: '10S2xn8u8EW7_2GE5aNgdjtgFsGJ1ssOd', visual: 'Whisk multi-era retro-futuristic composite storyboard frame' },
+      { id: 's22', stem: 'Whisk AI Studio Canvas Batch', cat: 'Whisk Imports', origin: 'WHISK_IMPORT', takes: 49, driveId: '1nsvyOMzjv1eeNAkR9mEqCseUIiEsTFeS', visual: 'Imported Whisk storyboard frame from Google AI Studio library' }
+    ];
+
+    const BLANK_BANKS = {
+      catalyst: ['a rogue ultrasonic ping-pong ricochet', 'Wooshie thermal core overdrive', 'an unmapped Star-Road shortcut', 'Mocchi flipping the sorting table'],
+      camera: ['whip-pan 2.5D isometric zoom', 'low-angle under-shield dolly shot', 'split-diopter bifocal rack focus', 'orbital corkscrew dive'],
+      prop: ['heated acorn catapults', 'a modified tinker-toy hairdryer flak cannon', 'a glowing Force-Gem prism', 'interlocking #2 Ticonderoga spears'],
+      twist: ['gravity inverts across the tether', 'the frozen drones melt into harmonic liquid', 'a portal hop-off dissolves the frame', 'both factions team up for billiards']
+    };
+
+    let activeCat = 'ALL';
+    let searchQ = '';
+    let activeBridgeIdx = 0;
+
+    const quadrants = [
+      { slot: 'Q1', label: 'Opening Anchor (K0)', shotId: 's1', take: 1, pinned: false },
+      { slot: 'Q2', label: 'Catalyst / Pivot', shotId: 's6', take: 2, pinned: false },
+      { slot: 'Q3', label: 'Escalation / Clash', shotId: 's20', take: 1, pinned: false },
+      { slot: 'Q4', label: 'Resolution / Hook (Kn)', shotId: 's7', take: 1, pinned: false }
+    ];
+
+    const bridges = [
+      { id: 'B1', label: 'Bridge 1 (Q1 → Q2)', branch: 'A', blanks: { catalyst: 0, camera: 0, prop: 0, twist: 0 } },
+      { id: 'B2', label: 'Bridge 2 (Q2 → Q3)', branch: 'B', blanks: { catalyst: 1, camera: 1, prop: 2, twist: 1 } },
+      { id: 'B3', label: 'Bridge 3 (Q3 → Q4)', branch: 'C', blanks: { catalyst: 2, camera: 2, prop: 1, twist: 2 } }
+    ];
+
+    function getShot(id) {
+      return SHOTS.find(s => s.id === id) || SHOTS[0];
+    }
+
+    function renderCats() {
+      const el = document.getElementById('catPills');
+      el.innerHTML = CATEGORIES.map(c => {
+        const on = c === activeCat;
+        return `<button data-cat="${c}" class="px-2.5 py-1 text-xs rounded-lg border transition cursor-pointer ${
+          on
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold'
+            : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+        }">${c}</button>`;
+      }).join('');
+      el.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          activeCat = b.dataset.cat;
+          renderAll();
+        });
+      });
+    }
+
+    function renderLibrary() {
+      const q = searchQ.trim().toLowerCase();
+      const filtered = SHOTS.filter(s => {
+        if (activeCat !== 'ALL' && s.cat !== activeCat) return false;
+        if (!q) return true;
+        return s.stem.toLowerCase().includes(q) || s.visual.toLowerCase().includes(q) || s.origin.toLowerCase().includes(q);
+      });
+      document.getElementById('libCount').textContent = `${filtered.length} groups`;
+      const list = document.getElementById('shotList');
+      list.innerHTML = filtered.map(s => `
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[var(--foreground)] truncate">${s.stem}</span>
+            <span class="px-1.5 py-0.5 text-xs font-mono rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">${s.takes}x</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] line-clamp-2">${s.visual}</p>
+          <div class="flex items-center justify-between gap-1 pt-1">
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">${s.origin.replace('FLOW_', 'FLOW·')}</span>
+            <div class="flex items-center gap-1">
+              ${['Q1', 'Q2', 'Q3', 'Q4'].map((qSlot, idx) => `
+                <button data-assign="${s.id}" data-q="${idx}" class="px-1.5 py-0.5 text-xs font-mono rounded border border-[var(--border)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition cursor-pointer">${qSlot}</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-assign]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.dataset.q);
+          quadrants[qi].shotId = btn.dataset.assign;
+          quadrants[qi].take = 1;
+          renderAll();
+        });
+      });
+    }
+
+    function renderQuadrants() {
+      const grid = document.getElementById('quadrantGrid');
+      grid.innerHTML = quadrants.map((q, idx) => {
+        const shot = getShot(q.shotId);
+        return `
+          <div class="bg-[var(--card)] border ${q.pinned ? 'border-[var(--primary)]' : 'border-[var(--border)]'} rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 text-xs font-mono font-semibold rounded bg-[var(--primary)] text-[var(--primary-foreground)]">${q.slot}</span>
+                <span class="text-xs font-medium text-[var(--muted-foreground)] truncate">${q.label}</span>
+              </div>
+              <button data-pin="${idx}" class="px-2 py-0.5 text-xs font-mono rounded border border-[var(--border)] ${q.pinned ? 'text-[var(--primary)] border-[var(--primary)]' : 'text-[var(--muted-foreground)]'} cursor-pointer">
+                ${q.pinned ? 'Pinned' : 'Pin'}
+              </button>
+            </div>
+
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-semibold text-[var(--foreground)] truncate">${shot.stem}</span>
+                <span class="text-xs font-mono text-[var(--primary)] shrink-0">Take ${q.take}/${shot.takes}</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${shot.visual}</p>
+              <div class="flex items-center justify-between gap-2 pt-1 text-xs font-mono text-[var(--muted-foreground)]">
+                <span>${shot.origin}</span>
+                <span>ID: ${shot.driveId.slice(0, 10)}…</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <button data-take="${idx}" class="px-2.5 py-1 text-xs rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
+                Cycle Take (${q.take}/${shot.takes})
+              </button>
+              <a href="https://drive.google.com/file/d/${shot.driveId}/view" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-[var(--link)] hover:underline">
+                Open in Drive ↗
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-pin]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.pin);
+          quadrants[i].pinned = !quadrants[i].pinned;
+          renderQuadrants();
+        });
+      });
+      grid.querySelectorAll('[data-take]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.take);
+          const shot = getShot(quadrants[i].shotId);
+          quadrants[i].take = (quadrants[i].take % shot.takes) + 1;
+          renderAll();
+        });
+      });
+    }
+
+    function buildBranchSpec(bridgeIdx) {
+      const b = bridges[bridgeIdx];
+      const fromQ = quadrants[bridgeIdx];
+      const toQ = quadrants[bridgeIdx + 1];
+      const sA = getShot(fromQ.shotId);
+      const sB = getShot(toQ.shotId);
+
+      const catVal = BLANK_BANKS.catalyst[b.blanks.catalyst];
+      const camVal = BLANK_BANKS.camera[b.blanks.camera];
+      const propVal = BLANK_BANKS.prop[b.blanks.prop];
+      const twistVal = BLANK_BANKS.twist[b.blanks.twist];
+
+      const flavors = {
+        A: {
+          mode: 'Option A · Tactical / Kinetic Bridge',
+          stage: `Mid-action kinetic link bridging "${sA.stem}" (Take ${fromQ.take}) directly into "${sB.stem}" (Take ${toQ.take}).`,
+          dialogue: `COMMANDER: "Hold formation! Trigger ${catVal} and deploy ${propVal} before ${twistVal}!"`
+        },
+        B: {
+          mode: 'Option B · Comedic / Slapstick Twist',
+          stage: `Unexpected fourth-wall beat between "${sA.stem}" and "${sB.stem}" where the squad improvises.`,
+          dialogue: `VANGUARD SCOUT: "Wait—who swapped our blueprint for ${propVal}?! Brace for ${catVal}!" [SFX: HONK-WOOSH!]`
+        },
+        C: {
+          mode: 'Option C · Atmospheric / Mythic Scale',
+          stage: `Wide environmental metamorphosis dissolving "${sA.stem}" into "${sB.stem}" as ${twistVal}.`,
+          dialogue: `NARRATOR (V.O.): "As ${catVal} echoed across the basin, only ${propVal} stood between the expedition and the horizon."`
+        }
+      };
+
+      const chosen = flavors[b.branch];
+      const flowPrompt = `Google Flow / Whisk Un-Generated Stage Prompt (${b.id}): ${camVal} transitioning from [${sA.visual}] to [${sB.visual}], featuring ${catVal} and ${propVal} while ${twistVal}, consistent character & lighting continuity.`;
+
+      return { b, sA, sB, catVal, camVal, propVal, twistVal, chosen, flowPrompt };
+    }
+
+    function renderBridges() {
+      const tabs = document.getElementById('bridgeTabs');
+      tabs.innerHTML = bridges.map((b, idx) => `
+        <button data-bidx="${idx}" class="px-2.5 py-1 text-xs font-mono rounded-lg border transition cursor-pointer ${
+          idx === activeBridgeIdx
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'
+        }">${b.id} (${b.branch})</button>
+      `).join('');
+
+      tabs.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeBridgeIdx = Number(btn.dataset.bidx);
+          renderBridges();
+        });
+      });
+
+      const spec = buildBranchSpec(activeBridgeIdx);
+      const detail = document.getElementById('bridgeDetail');
+      detail.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-semibold text-[var(--foreground)]">
+            ${spec.b.label}: <span class="text-[var(--primary)]">${spec.sA.stem}</span> → <span class="text-[var(--primary)]">${spec.sB.stem}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${['A', 'B', 'C'].map(letter => `
+              <button data-branch="${letter}" class="px-2.5 py-1 text-xs font-mono rounded border transition cursor-pointer ${
+                spec.b.branch === letter
+                  ? 'bg-[var(--secondary)] text-[var(--foreground)] border-[var(--primary)] font-semibold'
+                  : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)]'
+              }">Option ${letter}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          ${[
+            ['catalyst', 'Catalyst Blank', spec.catVal],
+            ['camera', 'Camera Blank', spec.camVal],
+            ['prop', 'Prop / Gear Blank', spec.propVal],
+            ['twist', 'In-Between Twist', spec.twistVal]
+          ].map(([key, label, val]) => `
+            <button data-blank="${key}" class="text-left p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer">
+              <div class="text-xs font-mono text-[var(--muted-foreground)]">${label} ↻</div>
+              <div class="text-xs font-medium text-[var(--primary)] truncate mt-0.5">[${val}]</div>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+          <div class="text-xs font-mono text-[var(--success)]">${spec.chosen.mode}</div>
+          <p class="text-xs text-[var(--muted-foreground)]">${spec.chosen.stage}</p>
+          <p class="text-xs font-mono text-[var(--foreground)] pt-1">${spec.chosen.dialogue}</p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Un-Generated Intermediate Frame Prompt (Ready for Flow / Whisk)</div>
+          <p class="text-xs font-mono text-[var(--code-foreground)] leading-relaxed">${spec.flowPrompt}</p>
+        </div>
+      `;
+
+      detail.querySelectorAll('[data-branch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          bridges[activeBridgeIdx].branch = btn.dataset.branch;
+          renderBridges();
+        });
+      });
+
+      detail.querySelectorAll('[data-blank]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.blank;
+          bridges[activeBridgeIdx].blanks[key] = (bridges[activeBridgeIdx].blanks[key] + 1) % BLANK_BANKS[key].length;
+          renderBridges();
+        });
+      });
+    }
+
+    document.getElementById('shuffleBtn').addEventListener('click', () => {
+      quadrants.forEach(q => {
+        if (q.pinned) return;
+        const pick = SHOTS[Math.floor(Math.random() * SHOTS.length)];
+        q.shotId = pick.id;
+        q.take = Math.floor(Math.random() * pick.takes) + 1;
+      });
+      renderAll();
+    });
+
+    document.getElementById('searchBox').addEventListener('input', (e) => {
+      searchQ = e.target.value;
+      renderLibrary();
+    });
+
+    document.getElementById('copyPromptBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('copyPromptBtn');
+      const selectedSummary = quadrants.map((q, i) => {
+        const s = getShot(q.shotId);
+        return `${q.slot} (${q.label}): "${s.stem}" [Take ${q.take}/${s.takes}, Drive ID: ${s.driveId}]`;
+      }).join('\n');
+      const bridgeSummary = [0, 1, 2].map(i => {
+        const sp = buildBranchSpec(i);
+        return `${sp.b.id} (${sp.chosen.mode}): ${sp.flowPrompt}`;
+      }).join('\n');
+
+      const transfer = `Build "Flow & Whisk 4-Quadrant Storyboard & In-Between Script Studio" in Google AI Studio (React + TypeScript + Tailwind + @google/genai gemini-2.5-flash).\n\nActive 4-Quadrant Seed Selection (from 782 indexed Flow & Whisk assets):\n${selectedSummary}\n\nActive In-Between Bridge Directives (KM-02 / KM-03):\n${bridgeSummary}\n\nInclude: 2x2 Quadrant Mixer with multi-take cycling, Pin/Shuffle, Local Flow/Whisk folder drag-and-drop + JSON seed loader, 3-branch (A/B/C) In-Between Stage & Fill-in-the-Blank Script generator via Gemini structured JSON output, and 1-click Markdown/HTML storyboard export.`;
+
+      try {
+        await navigator.clipboard.writeText(transfer);
+        btn.textContent = 'Copied Transfer Prompt!';
+        setTimeout(() => { btn.textContent = 'Copy AI Studio Transfer Prompt'; }, 1600);
+      } catch (_) {
+        btn.textContent = 'See Dossier Artifact to Copy';
+      }
+    });
+
+    function renderAll() {
+      renderCats();
+      renderLibrary();
+      renderQuadrants();
+      renderBridges();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

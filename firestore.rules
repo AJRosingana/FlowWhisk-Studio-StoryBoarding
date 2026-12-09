@@ -1,0 +1,173 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidBranch(branch) {
+      return branch is string && branch in ['A', 'B', 'C'];
+    }
+
+    function isValidTake(take) {
+      return take is int && take >= 1 && take <= 100;
+    }
+
+    function isValidBlanksMap(m) {
+      return m is map &&
+             m.keys().hasAll(['catalyst', 'camera', 'prop', 'twist']) &&
+             m.keys().hasOnly(['catalyst', 'camera', 'prop', 'twist']) &&
+             m.catalyst is string && m.catalyst.size() <= 300 &&
+             m.camera is string && m.camera.size() <= 300 &&
+             m.prop is string && m.prop.size() <= 300 &&
+             m.twist is string && m.twist.size() <= 300;
+    }
+
+    function isValidStoryboard(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.logline is string && data.logline.size() <= 500 &&
+             data.q1ShotId is string && data.q1ShotId.size() >= 1 && data.q1ShotId.size() <= 128 &&
+             data.q2ShotId is string && data.q2ShotId.size() >= 1 && data.q2ShotId.size() <= 128 &&
+             data.q3ShotId is string && data.q3ShotId.size() >= 1 && data.q3ShotId.size() <= 128 &&
+             data.q4ShotId is string && data.q4ShotId.size() >= 1 && data.q4ShotId.size() <= 128 &&
+             isValidTake(data.q1Take) && isValidTake(data.q2Take) &&
+             isValidTake(data.q3Take) && isValidTake(data.q4Take) &&
+             data.q1Pinned is bool && data.q2Pinned is bool &&
+             data.q3Pinned is bool && data.q4Pinned is bool &&
+             isValidBranch(data.b1Branch) && isValidBranch(data.b2Branch) && isValidBranch(data.b3Branch) &&
+             data.b1StageTitle is string && data.b1StageTitle.size() <= 200 &&
+             data.b2StageTitle is string && data.b2StageTitle.size() <= 200 &&
+             data.b3StageTitle is string && data.b3StageTitle.size() <= 200 &&
+             data.b1Script is string && data.b1Script.size() <= 2500 &&
+             data.b2Script is string && data.b2Script.size() <= 2500 &&
+             data.b3Script is string && data.b3Script.size() <= 2500 &&
+             data.b1FlowPrompt is string && data.b1FlowPrompt.size() <= 1500 &&
+             data.b2FlowPrompt is string && data.b2FlowPrompt.size() <= 1500 &&
+             data.b3FlowPrompt is string && data.b3FlowPrompt.size() <= 1500 &&
+             isValidBlanksMap(data.b1Blanks) &&
+             isValidBlanksMap(data.b2Blanks) &&
+             isValidBlanksMap(data.b3Blanks) &&
+             (!('layoutRows' in data) || (data.layoutRows is list && data.layoutRows.size() >= 1 && data.layoutRows.size() <= 4 && data.layoutRows[0] is int)) &&
+             (!('frames' in data) || (data.frames is list && data.frames.size() >= 2 && data.frames.size() <= 9 && data.frames[0] is map)) &&
+             (!('bridges' in data) || (data.bridges is list && data.bridges.size() >= 1 && data.bridges.size() <= 8 && data.bridges[0] is map)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomShot(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.stem is string && data.stem.size() >= 1 && data.stem.size() <= 140 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+             data.origin is string && data.origin in ['FLOW_IMAGE', 'FLOW_VIDEO', 'WHISK_IMPORT', 'LOCAL_IMPORT'] &&
+             data.role is string && data.role.size() >= 1 && data.role.size() <= 80 &&
+             data.visual is string && data.visual.size() <= 600 &&
+             data.driveId is string && data.driveId.size() <= 128 &&
+             data.takesCount is int && data.takesCount >= 1 && data.takesCount <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/storyboards/{storyboardId} {
+      allow get: if isOwner(userId) && isValidId(storyboardId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(storyboardId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'logline',
+                         'q1ShotId', 'q2ShotId', 'q3ShotId', 'q4ShotId',
+                         'q1Take', 'q2Take', 'q3Take', 'q4Take',
+                         'q1Pinned', 'q2Pinned', 'q3Pinned', 'q4Pinned',
+                         'b1Branch', 'b2Branch', 'b3Branch',
+                         'b1StageTitle', 'b2StageTitle', 'b3StageTitle',
+                         'b1Script', 'b2Script', 'b3Script',
+                         'b1FlowPrompt', 'b2FlowPrompt', 'b3FlowPrompt',
+                         'b1Blanks', 'b2Blanks', 'b3Blanks',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'logline',
+                         'q1ShotId', 'q2ShotId', 'q3ShotId', 'q4ShotId',
+                         'q1Take', 'q2Take', 'q3Take', 'q4Take',
+                         'q1Pinned', 'q2Pinned', 'q3Pinned', 'q4Pinned',
+                         'b1Branch', 'b2Branch', 'b3Branch',
+                         'b1StageTitle', 'b2StageTitle', 'b3StageTitle',
+                         'b1Script', 'b2Script', 'b3Script',
+                         'b1FlowPrompt', 'b2FlowPrompt', 'b3FlowPrompt',
+                         'b1Blanks', 'b2Blanks', 'b3Blanks',
+                         'layoutRows', 'frames', 'bridges',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidStoryboard(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(storyboardId) &&
+                       isValidStoryboard(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'logline',
+                         'q1ShotId', 'q2ShotId', 'q3ShotId', 'q4ShotId',
+                         'q1Take', 'q2Take', 'q3Take', 'q4Take',
+                         'q1Pinned', 'q2Pinned', 'q3Pinned', 'q4Pinned',
+                         'b1Branch', 'b2Branch', 'b3Branch',
+                         'b1StageTitle', 'b2StageTitle', 'b3StageTitle',
+                         'b1Script', 'b2Script', 'b3Script',
+                         'b1FlowPrompt', 'b2FlowPrompt', 'b3FlowPrompt',
+                         'b1Blanks', 'b2Blanks', 'b3Blanks',
+                         'layoutRows', 'frames', 'bridges',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(storyboardId);
+    }
+
+    match /users/{userId}/customShots/{shotId} {
+      allow get: if isOwner(userId) && isValidId(shotId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(shotId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'stem', 'category', 'origin', 'role', 'visual', 'driveId', 'takesCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'stem', 'category', 'origin', 'role', 'visual', 'driveId', 'takesCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCustomShot(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(shotId) &&
+                       isValidCustomShot(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'stem', 'category', 'origin', 'role', 'visual', 'driveId', 'takesCount', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(shotId);
+    }
+  }
+}
