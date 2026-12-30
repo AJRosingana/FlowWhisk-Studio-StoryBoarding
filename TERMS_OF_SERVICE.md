@@ -1,29 +1,37 @@
 # Terms of Service — AJRosingana Repositories
 
+**LICENSE is the binding legal license governing all rights in this repository.** These Terms of Service describe the spirit, ethos, and expected conduct around the work. If anything here conflicts with [LICENSE](./LICENSE), [LICENSE](./LICENSE) controls.
+
 *Inspired by the Bastion Troupe documents.*
 
 > *We are supposed to make good on what we're entrusted with, and do good by those we encounter—or tread lightly and avoid those we'd rather not be involved with.*
 
-By cloning, forking, referencing, compiling, training on, or otherwise interacting with any repository under this account, you agree to the following Terms of Service. No clickwrap, no 40-page EULA, no legal department required.
+By cloning, forking, referencing, compiling, training on, or otherwise interacting with any repository under this account, you agree to the following Terms of Service. No clickwrap, no 40-page EULA, no legal department required. The enforceable rights, however, live in [LICENSE](./LICENSE).
 
 ---
 
 ## 1. Non-Monetized Use (The Open Door)
-If your use is **not monetized**, you are **encouraged and permitted** to use this work for **good-faith, bona-fide purposes only**—meaning you act with integrity without needing to be compelled to do so.
+If your use is **not monetized**, you are **encouraged and permitted** to use this work for **good-faith, bona-fide personal and educational exploration only**—meaning you act with integrity without needing to be compelled to do so.
 
-- Learn from it, build on it, remix it, and share it.
+- View it, run it, study it, and experiment with it.
 - Credit the source honestly.
 - Do not strip attribution, misrepresent origin, or weaponize good-faith openness.
+
+The legal grant for that personal, educational, non-commercial use is the Non-Commercial Personal & Evaluation Grant in [LICENSE](./LICENSE). Copyright notices and attribution to A.J. Rosingana (`AJRosingana`) must remain intact.
 
 ---
 
 ## 2. Monetized Use (The 15% Tithe — Down & Up)
-If your use **is monetized**—directly or indirectly, commercially or through derivative products, services, datasets, or models—you owe a **15% tithe, down and up**:
+If your use **is monetized**—directly or indirectly, commercially or through derivative products, services, datasets, or models—you are in commercial territory.
+
+A.J. Rosingana's commercial-licensing philosophy, and the starting principle for commercial negotiations, is a **15% tithe, down and up**:
 
 1. **15% Down (To the Author):** Paid to the original author (**AJRosingana**) for bringing you in, laying the groundwork, and providing the foundation you are profiting from.
 2. **15% Up (To Train & *Teatch* Your Competitors):** Dedicated to training and *teatching* your direct competitors to compete against you—just as others are currently doing against the author using the author's own work.
 
 Symmetry is the sincerest form of fairness. If you profit from the commons, you fund the competition.
+
+That tithe is a negotiating ethos, not a self-serve commercial license. **Commercial use requires a separate signed written commercial license agreement from A.J. Rosingana under [LICENSE](./LICENSE).** Until that agreement exists, commercial use, monetization, SaaS or hosted offerings, commercial derivative products or services, and AI/ML training, fine-tuning, or commercial dataset compilation are not permitted.
 
 ---
 
@@ -35,6 +43,8 @@ Ethics, ethos, and basic human conduct are **expected by default**—without nee
 - Governance theater
 
 If you require an institutional chaperone to tell you not to be a parasite, you are already in breach of these Terms.
+
+In a perfect world, self-respect and good faith would make IP armor unnecessary. We live in the real world. [LICENSE](./LICENSE) backs this ethos with enforceable rights.
 
 ---
 
@@ -51,3 +61,5 @@ Satire, parody, and humor involving this work or its author are permitted **only
 
 ## 5. Enforcement & Good Faith
 These Terms are self-executing in the court of reputation and reciprocity. Honor them because you have a spine, not because a process server is at your door.
+
+When the door of reputation is not enough, [LICENSE](./LICENSE) is the binding legal license governing all rights in this repository. It supersedes any conflicting interpretation of these Terms.
